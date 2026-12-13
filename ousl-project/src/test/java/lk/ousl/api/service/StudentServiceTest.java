@@ -10,10 +10,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -56,5 +58,80 @@ class StudentServiceTest {
 
         assertThat(result).containsExactly(student1, student2);
         verify(studentRepository).findAll();
+    }
+
+    @Test
+    void getStudentByIdReturnsRepositoryStudent() {
+        Student student = new Student("Fazna", "Cloud Computing");
+        when(studentRepository.findById(1L)).thenReturn(Optional.of(student));
+
+        Student result = studentService.getStudentById(1L);
+
+        assertThat(result).isSameAs(student);
+    }
+
+    @Test
+    void getStudentByIdReturnsStudentWhenExists() {
+        Student student = new Student("Fazna", "Cloud Computing");
+        when(studentRepository.findById(1L)).thenReturn(Optional.of(student));
+
+        Student result = studentService.getStudentById(1L);
+
+        assertThat(result).isNotNull();
+        assertThat(result.getName()).isEqualTo("Fazna");
+        assertThat(result.getCourse()).isEqualTo("Cloud Computing");
+    }
+
+    @Test
+    void getStudentByIdReturnsNullWhenStudentDoesNotExist() {
+        when(studentRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThat(studentService.getStudentById(99L)).isNull();
+    }
+
+    @Test
+    void updateStudentUpdatesExistingStudent() {
+        Student existingStudent = new Student("Fazna", "Cloud Computing");
+        StudentDto dto = new StudentDto();
+        dto.setName("Fazna Sheriffdeen");
+        dto.setCourse("Cloud Computing");
+        when(studentRepository.findById(1L)).thenReturn(Optional.of(existingStudent));
+
+        boolean updated = studentService.updateStudent(1L, dto);
+
+        assertThat(updated).isTrue();
+        assertThat(existingStudent.getName()).isEqualTo("Fazna Sheriffdeen");
+        assertThat(existingStudent.getCourse()).isEqualTo("Cloud Computing");
+        verify(studentRepository).save(existingStudent);
+    }
+
+    @Test
+    void updateStudentReturnsFalseWhenStudentDoesNotExist() {
+        StudentDto dto = new StudentDto();
+        dto.setName("New Name");
+        dto.setCourse("New Course");
+        when(studentRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThat(studentService.updateStudent(99L, dto)).isFalse();
+        verify(studentRepository, never()).save(any(Student.class));
+    }
+
+    @Test
+    void deleteStudentDeletesExistingStudent() {
+        Student existingStudent = new Student("Fazna", "Cloud Computing");
+        when(studentRepository.findById(1L)).thenReturn(Optional.of(existingStudent));
+
+        boolean deleted = studentService.deleteStudent(1L);
+
+        assertThat(deleted).isTrue();
+        verify(studentRepository).deleteById(1L);
+    }
+
+    @Test
+    void deleteStudentReturnsFalseWhenStudentDoesNotExist() {
+        when(studentRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThat(studentService.deleteStudent(99L)).isFalse();
+        verify(studentRepository, never()).deleteById(any(Long.class));
     }
 }

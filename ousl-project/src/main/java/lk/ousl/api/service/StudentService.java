@@ -25,4 +25,31 @@ public class StudentService implements IStudentService {
     public List<Student> getAllStudents() {
         return studentRepository.findAll();
     }
+
+    @Override
+    public Student getStudentById(Long id) {
+        return studentRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean updateStudent(Long id, StudentDto studentDto) {
+        Student existingStudent = getStudentById(id);
+        if (existingStudent == null) {
+            return false;
+        }
+        existingStudent.setName(studentDto.getName());
+        existingStudent.setCourse(studentDto.getCourse());
+        studentRepository.save(existingStudent);
+        return true;
+    }
+
+    @Override
+    public boolean deleteStudent(Long id) {
+        Student existingStudent = getStudentById(id);
+        if (existingStudent == null) {
+            return false;
+        }
+        studentRepository.deleteById(id);
+        return true;
+    }
 }

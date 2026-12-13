@@ -13,10 +13,13 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -72,5 +75,40 @@ class StudentApplicationTests {
 				.andExpect(jsonPath("$[1].course").value("Introduction to AI"));
 
 		verify(studentService).getAllStudents();
+	}
+
+	@Test
+	void getStudentByIdReturnsStudent() throws Exception {
+		Student student = new Student("Fazna", "Cloud Computing");
+		student.setId(1L);
+		when(studentService.getStudentById(1L)).thenReturn(student);
+
+		mockMvc.perform(get("/api/students/1"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.id").value(1))
+				.andExpect(jsonPath("$.name").value("Fazna"))
+				.andExpect(jsonPath("$.course").value("Cloud Computing"));
+	}
+
+	@Test
+	void updateStudentReturnsNoContent() throws Exception {
+		when(studentService.updateStudent(eq(1L), any())).thenReturn(true);
+
+		mockMvc.perform(put("/api/students/1")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"name\":\"Fazna\",\"course\":\"AI\"}"))
+				.andExpect(status().isNoContent());
+
+		verify(studentService).updateStudent(eq(1L), any());
+	}
+
+	@Test
+	void deleteStudentReturnsNoContent() throws Exception {
+		when(studentService.deleteStudent(1L)).thenReturn(true);
+
+		mockMvc.perform(delete("/api/students/1"))
+				.andExpect(status().isNoContent());
+
+		verify(studentService).deleteStudent(1L);
 	}
 }

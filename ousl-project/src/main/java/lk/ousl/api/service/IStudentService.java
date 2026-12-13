@@ -7,4 +7,7 @@ import java.util.List;
 public interface IStudentService {
     Student createStudent(StudentDto studentDto);
     List<Student> getAllStudents();
+    Student getStudentById(Long id);
+    boolean updateStudent(Long id, StudentDto studentDto);
+    boolean deleteStudent(Long id);
 }
